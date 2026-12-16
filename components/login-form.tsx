@@ -16,9 +16,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { safeNextPath } from "@/lib/safe-next-path";
+import { isHomeWithUrl } from "@/lib/saved-articles";
 import { cn } from "@/lib/utils";
 
-export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
+export function LoginForm({ className, next, ...props }: React.ComponentPropsWithoutRef<"div"> & { next?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +52,13 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
           <CardTitle className="text-lg font-medium tracking-normal">로그인</CardTitle>
           <CardDescription>이메일과 비밀번호로 로그인합니다.</CardDescription>
         </CardHeader>
+        {isHomeWithUrl(next) ? (
+          <CardContent>
+            <p className="rounded-md bg-muted px-3 py-2.5 text-[13px] text-muted-foreground">
+              로그인하면 방금 변환하던 글로 돌아갑니다.
+            </p>
+          </CardContent>
+        ) : null}
         <CardContent>
           <form onSubmit={handleLogin}>
             <div className="flex flex-col gap-6">
@@ -86,7 +94,9 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
             </div>
             <div className="mt-4 text-center text-sm">
               계정이 없으신가요?{" "}
-              <Link href="/auth/sign-up" className="underline underline-offset-4">
+              <Link
+                href={next ? `/auth/sign-up?next=${encodeURIComponent(next)}` : "/auth/sign-up"}
+                className="underline underline-offset-4">
                 회원가입
               </Link>
             </div>

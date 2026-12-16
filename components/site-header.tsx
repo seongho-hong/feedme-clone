@@ -17,6 +17,9 @@ export async function SiteHeader() {
       <nav className="flex items-center gap-3 text-sm">
         {signedIn ? (
           <>
+            <Link href="/saved" className="underline-offset-4 hover:underline">
+              저장한 글
+            </Link>
             <Link href="/settings" className="underline-offset-4 hover:underline">
               설정
             </Link>

@@ -1,11 +1,12 @@
 "use client";
 
 import { CircleAlertIcon, FileTextIcon, LinkIcon, XIcon } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ResultSkeleton, ResultView } from "@/components/converter/result-view";
 import { SidePanels } from "@/components/converter/side-panels";
 import { ThemeToggle } from "@/components/converter/theme-toggle";
+import { SaveButton } from "@/components/saved/save-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,8 +49,8 @@ function toError(outcome: Extract<ConvertOutcome, { ok: false }>): View {
   };
 }
 
-export function Converter() {
-  const [url, setUrl] = useState("");
+export function Converter({ initialUrl }: { initialUrl?: string } = {}) {
+  const [url, setUrl] = useState(initialUrl ?? "");
   const [invalid, setInvalid] = useState(false);
   const [view, setView] = useState<View>({ kind: "idle" });
   const [promptId, setPromptId] = useState<PromptId>("none");
@@ -106,6 +107,16 @@ export function Converter() {
       if (id === requestId.current) busy.current = false;
     }
   }
+
+  // 로그인 뒤 돌아오면(/?url=…) 같은 URL을 한 번 다시 변환하고, 주소창에서는 쿼리를 지운다.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!initialUrl || restored.current) return;
+    restored.current = true;
+    window.history.replaceState(null, "", "/");
+    void convert(initialUrl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 마운트 때 한 번만 실행한다.
+  }, []);
 
   function clear() {
     requestId.current++;
@@ -245,6 +256,7 @@ export function Converter() {
       {view.kind === "result" ? (
         <ResultView
           page={view.page}
+          actions={<SaveButton page={view.page} />}
           panels={
             <SidePanels
               page={view.page}

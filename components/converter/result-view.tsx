@@ -13,26 +13,40 @@ export const RESULT_GRID =
 export function ResultView({
   page,
   panels,
+  actions,
+  meta,
 }: {
   page: ConvertedPage;
   panels: React.ReactNode;
+  /** 제목 카드 오른쪽 위의 동작(저장·삭제) */
+  actions?: React.ReactNode;
+  /** 메타 줄 맨 앞에 붙는 항목(저장일) */
+  meta?: React.ReactNode;
 }) {
   const published = formatPublished(page.published);
   return (
     <div className={RESULT_GRID} data-testid="result">
       <Card className="gap-2 px-5 @[520px]:px-6 @[820px]:rounded-b-none @[820px]:ring-0 @[820px]:border @[820px]:border-b-0">
         <header className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            {page.favicon ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={page.favicon} alt="" width={16} height={16} className="size-4 rounded-sm" />
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-col gap-2">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                {page.favicon ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={page.favicon} alt="" width={16} height={16} className="size-4 rounded-sm" />
+                ) : null}
+                <span data-testid="result-site">{page.site}</span>
+              </div>
+              <h2 className="text-xl leading-tight font-semibold tracking-tight text-pretty wrap-anywhere @[520px]:text-2xl">
+                {page.title || page.site}
+              </h2>
+            </div>
+            {actions ? (
+              <div className="flex shrink-0 flex-col items-end gap-1 text-right">{actions}</div>
             ) : null}
-            <span data-testid="result-site">{page.site}</span>
           </div>
-          <h2 className="text-xl leading-tight font-semibold tracking-tight text-pretty wrap-anywhere @[520px]:text-2xl">
-            {page.title || page.site}
-          </h2>
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+            {meta}
             {page.author ? (
               <span className="inline-flex items-center gap-1.5">
                 <UserIcon className="size-3.5" />
