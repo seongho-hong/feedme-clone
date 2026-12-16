@@ -13,6 +13,13 @@ const toast = vi.hoisted(() => ({
 }));
 vi.mock("sonner", () => ({ toast }));
 
+// 결과 화면의 저장 버튼이 쓰는 서버 액션과 라우터. 저장 동작은 components/saved에서 검증한다.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/app/saved/actions", () => ({
+  getSaveStatus: vi.fn(async () => ({ signedIn: false, savedAt: null })),
+  saveArticle: vi.fn(),
+}));
+
 const PAGE: ConvertedPage = {
   url: "https://blog.example.com/post",
   site: "예시 블로그",
