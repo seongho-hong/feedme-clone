@@ -128,3 +128,68 @@
     @apply font-sans;
   }
 }
+/* 변환 결과의 Markdown 본문. semantic token만 쓴다. */
+@layer components {
+  .md-body {
+    @apply text-[15px]/[1.75] wrap-anywhere;
+  }
+  .md-body > :first-child {
+    @apply mt-0;
+  }
+  .md-body h1,
+  .md-body h2 {
+    @apply mt-7 mb-2 text-[19px] leading-snug font-semibold tracking-tight;
+  }
+  .md-body h3,
+  .md-body h4,
+  .md-body h5,
+  .md-body h6 {
+    @apply mt-5 mb-1.5 text-base font-semibold;
+  }
+  .md-body p {
+    @apply mb-3.5;
+  }
+  .md-body ul {
+    @apply mb-3.5 list-disc pl-5.5;
+  }
+  .md-body ol {
+    @apply mb-3.5 list-decimal pl-5.5;
+  }
+  .md-body li {
+    @apply my-1;
+  }
+  .md-body a {
+    @apply text-foreground underline underline-offset-3;
+  }
+  .md-body code {
+    @apply rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[0.88em];
+  }
+  .md-body pre {
+    @apply mb-4 overflow-x-auto rounded-lg bg-muted px-4 py-3.5 text-[13px]/relaxed;
+  }
+  .md-body pre code {
+    @apply bg-transparent p-0;
+  }
+  .md-body blockquote {
+    @apply mb-3.5 border-l-3 border-border py-0.5 pl-3.5 text-muted-foreground;
+  }
+  .md-body .md-table {
+    @apply mb-4 overflow-x-auto;
+  }
+  .md-body table {
+    @apply w-max min-w-full border-collapse text-[13.5px];
+  }
+  .md-body th,
+  .md-body td {
+    @apply max-w-md border border-border px-2.5 py-1.5 text-left [overflow-wrap:normal];
+  }
+  .md-body th {
+    @apply bg-muted font-medium;
+  }
+  .md-body img {
+    @apply mb-4 h-auto max-w-full rounded-md;
+  }
+  .md-body hr {
+    @apply my-6 border-border;
+  }
+}
