@@ -120,6 +120,20 @@ describe("변환 (6–10)", () => {
     await screen.findByRole("heading", { level: 2, name: PAGE.title });
   });
 
+  it("변환 중 지우기를 누르면 늦게 도착한 응답이 결과를 되살리지 않는다 (1)", async () => {
+    const user = setup();
+    let resolve!: (v: unknown) => void;
+    fetchMock.mockImplementation(() => new Promise((r) => (resolve = r)));
+    render(<Converter />);
+    await user.type(screen.getByLabelText("웹 페이지 URL"), "https://a.example.com{Enter}");
+    await user.click(screen.getByRole("button", { name: "지우기" }));
+    resolve({ json: async () => outcome });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByTestId("result")).toBeNull();
+    expect(screen.getByText("아직 변환한 페이지가 없습니다")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "변환하기" })).toBeEnabled();
+  });
+
   it("2xx가 아닌 응답은 오류로 보이고 상태를 알려 주며 URL은 남는다 (7, 10)", async () => {
     const user = setup();
     outcome = { ok: false, kind: "fetch", reason: "서버가 404 Not Found로 응답했습니다.", status: 404 };

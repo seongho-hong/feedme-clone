@@ -56,6 +56,8 @@ export function Converter() {
   const [custom, setCustom] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
+  // 지우기로 초기화된 뒤 늦게 도착한 응답을 버리기 위한 요청 번호
+  const requestId = useRef(0);
   const loading = view.kind === "loading";
 
   const markdown = useMemo(
@@ -72,6 +74,7 @@ export function Converter() {
       return;
     }
     busy.current = true;
+    const id = ++requestId.current;
     setInvalid(false);
     setView({ kind: "loading" });
     try {
@@ -81,6 +84,7 @@ export function Converter() {
         body: JSON.stringify({ url: raw.trim() }),
       });
       const outcome = (await res.json()) as ConvertOutcome;
+      if (id !== requestId.current) return;
       if (outcome.ok) {
         setPromptId("none");
         setCustom("");
@@ -92,17 +96,20 @@ export function Converter() {
         setView(toError(outcome));
       }
     } catch {
+      if (id !== requestId.current) return;
       setView({
         kind: "error",
         title: "페이지를 불러오지 못했습니다",
         description: "변환 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
       });
     } finally {
-      busy.current = false;
+      if (id === requestId.current) busy.current = false;
     }
   }
 
   function clear() {
+    requestId.current++;
+    busy.current = false;
     setUrl("");
     setInvalid(false);
     setView({ kind: "idle" });
